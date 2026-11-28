@@ -14,8 +14,6 @@ a character drawn in code shows a mood and animates when the mood changes. What 
   and testthat for the `tests` mode, and rcmdcheck, pkgbuild, processx and pkgdown for `full`. If one is missing, the
   gate stops and names it.
 - **Google Chrome or Chromium**, for the shinytest2 tests.
-- **Git worktrees**: if you use renv, it keeps a package project's library outside the repository, so in a worktree
-  set `R_LIBS` to the path that `Rscript -e 'cat(.libPaths()[1])'` prints in the main checkout.
 
 ## Workflow
 

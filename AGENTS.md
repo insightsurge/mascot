@@ -27,19 +27,6 @@ starts** (all of them apply to you). Each rule is **CRAN** (policy, Writing R Ex
 - **CRAN:** 0 errors, 0 warnings, 0 notes. No network in code, examples, tests or vignettes; write only to
   `tempdir()` or a path the user passes; no side effects on load; restore anything you change (options, working
   directory, graphics state). Everything the package draws with ships in `inst/`; no CDN.
-- **house:** every function starts with `checkmate::assert_*()` for each argument; per-node/recursive helpers
-  may reuse caller-checked inputs as specified in `r-code.md` (top-level helpers need a comment; inner closures
-  may reuse the enclosing function's checked inputs). Other messages and errors use cli; call other packages as
-  `pkg::fn()`; no `library()`, `print()` or `cat()` in package code.
-- **CRAN/house:** roxygen2 with markdown; every export has `@returns` and offline `@examples`.
-- **house:** a helper per argument: each `mascot()` argument takes a plain shortcut or a `mascot_*()` helper; every
-  helper starts with `mascot_`.
-- **house:** tests in BDD style (`describe()`/`it()`), one test file per R file (its browser tests in
-  `test-<name>-browser.R`, its snapshot tests in `test-<name>-snap.R`, an example app's detailed tests and checks too slow
-  for CRAN in `test-<name>-extended.R`), every checkmate assertion tested, shinytest2 for what a user sees (skipped on CRAN),
-  coverage at least 70%.
-- **house:** the engine is plain, unminified JS/CSS in `inst/www/`, deterministic (seeded, no clock), with status
-  text beside every mascot (the mood never carries meaning alone) and `prefers-reduced-motion` honoured.
 - **house:** wording in docs and UI: no hype; "built for GxP work", never "validated" or "GxP compliant"; never name
   an employer, client or internal system; no unmeasured numbers; British English. Say what the package is now: no
   words that compare with an earlier version ("redesign", "the new studio", "v2") in names, comments or docs.
@@ -72,7 +59,7 @@ exit codes, the run folder and what each CI job runs: `tools/README.md`.** In sh
   change to a check or a gate step goes to launchR as an issue; mascot's own settings are `Config/quality-gate/*` in
   `DESCRIPTION`, `.lintr`, `air.toml` and `biome.json`.
 - CI must be green. Never `continue-on-error` or weaken a check to get green.
-- Never force-push, push to `main`, use `--no-verify`, or edit `NAMESPACE`, `man/`, `renv/` or `LICENSE` by hand.
+- Never force-push, push to `main`, use `--no-verify`, or edit `NAMESPACE`, `man/` or `LICENSE` by hand.
 
 ## Keep mascot studio up to date
 - `inst/examples/studio/` (`mascot_studio()`) demonstrates every exported function and argument, function by
@@ -132,7 +119,5 @@ articles go in `vignettes/articles/` (website only, not shipped); compress PNGs 
 - Before you report done, run the gate and paste its summary lines: `<gate> fast` and `<gate> tests` (coverage at
   least 70%, not lower than before your change). Say plainly what you did not run and why. A self-reported pass
   never counts: the gate and CI are the evidence (and screenshots for visual work).
-- In a git worktree, use the same R library as the main checkout: if you use renv, set `R_LIBS` to what
-  `Rscript -e 'cat(.libPaths()[1])'` prints there (renv keeps a package project's library outside the repo).
 - Never add words to `inst/WORDLIST` yourself: list unknown words in your report.
 - Don't patch installed packages or mock dependencies to make a check pass.

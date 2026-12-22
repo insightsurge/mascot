@@ -174,3 +174,31 @@ describe("framework examples", {
     expect_identical(app$appOptions$golem_options, list(title = "Reviews in golem", complete = "Review complete"))
   })
 })
+
+# The backticked paths in a page's lines that exist under none of `roots`. A name with a wildcard or a <placeholder>
+# stands for more than one file, or for one not written yet, so it is skipped.
+missing_paths <- function(lines, roots) {
+  checkmate::assert_character(lines, any.missing = FALSE)
+  checkmate::assert_character(roots, min.len = 1, any.missing = FALSE)
+  quoted <- unlist(regmatches(lines, gregexpr("`[^`]+`", lines)))
+  paths <- unique(gsub("`", "", grep("^`(R|www|tests|inst|docs)/", quoted, value = TRUE), fixed = TRUE))
+  paths <- paths[!grepl("[*<]", paths)]
+  paths[!vapply(paths, function(path) any(file.exists(file.path(roots, path))), logical(1))]
+}
+
+describe("docs/examples.md", {
+  it("reports a path that does not exist, and skips wildcards and placeholders", {
+    root <- withr::local_tempdir()
+    dir.create(file.path(root, "R"))
+    file.create(file.path(root, "R", "here.R"))
+    lines <- c("`R/here.R`, `R/gone.R` and `R/shared-*.R`", "`R/<view>-ui.R`, `guide/x.Rmd` and `R/gone.R`")
+    expect_identical(missing_paths(lines, root), "R/gone.R")
+  })
+
+  it("names only files and folders that exist, in the repository or the studio's folder", {
+    page <- test_path("..", "..", "docs", "examples.md")
+    skip_if_not(file.exists(page), "Source-only check of docs/examples.md")
+    roots <- c(test_path("..", ".."), test_path("..", "..", "inst", "examples", "studio"))
+    expect_identical(missing_paths(readLines(page, encoding = "UTF-8"), roots), character())
+  })
+})

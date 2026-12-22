@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   check:
-    uses: insightsurge/launchR/.github/workflows/r-cmd-check.yaml@v0.0.19
+    uses: insightsurge/launchR/.github/workflows/r-cmd-check.yaml@v0.0.21
     with:
       ci-report: true
       # R 4.1 is the oldest R that DESCRIPTION allows.

@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   check:
-    uses: insightsurge/launchR/.github/workflows/r-cmd-check-extended.yaml@v0.0.19
+    uses: insightsurge/launchR/.github/workflows/r-cmd-check-extended.yaml@v0.0.21
     with:
       platforms: macos/release, windows/release, windows/4.1
       timeout-minutes: 120   # installing R 4.1 and building packages from source can be slow

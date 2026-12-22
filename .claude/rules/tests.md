@@ -42,9 +42,10 @@ four kinds of test file, their first lines, where each runs, how to run them): `
   `skip_unless_extended()` (`helper-extended.R`: the extended tests run where `NOT_CRAN` is true or
   `EXTENDED_TESTS` is `"true"`). A snapshot file doesn't: skipped as a whole, it reports no snapshots and
   testthat deletes their saved files, so `expect_snapshot()` skips each test instead. The `full-tests` job runs every
-  test file, these included, and fails on any skip; R CMD check runs only the plain ones. `test-helper-layout.R`
-  fails when a test is in the wrong file or a file doesn't start with its skip (an argument check inside
-  `expect_error()` may stay in the plain file: it fails before Chrome starts). A helper used only by one file's tests stays at the top of that file; one that several files need goes in
+  test file, these included; it lists skips without failing on them (only a `skip_on_cran()` skip, or a run where no
+  test ran, fails), so a fault that must fail the job is an error, never a skip. R CMD check runs only the plain ones.
+  `test-helper-layout.R` fails when a test is in the wrong file or a file doesn't start with its skip (an argument
+  check inside `expect_error()` may stay in the plain file: it fails before Chrome starts). A helper used only by one file's tests stays at the top of that file; one that several files need goes in
   `helper-<name>.R`, which loads for every test file.
 - **house:** CRAN runs the package's own tests in full and only a smoke test of each example app (#568): its exported
   function's argument checks, each view builds, the page draws once with no duplicate ids, and one server update with

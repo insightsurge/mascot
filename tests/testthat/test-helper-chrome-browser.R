@@ -51,15 +51,14 @@ describe("test_browser()", {
     expect_equal(js("1 + 1"), 2)
   })
 
-  it("skips with the reason once the run's restarts are used up", {
+  it("fails with the reason once the run's restarts are used up", {
     skip_without_chrome()
     local_chrome_restarts(chrome_restart_limit)
     old <- test_browser()
     old$close()
-    skipped <- tryCatch(test_browser(), skip = function(condition) condition)
-    expect_s3_class(skipped, "skip")
-    expect_match(conditionMessage(skipped), "shared Chrome stopped (its process has ended)", fixed = TRUE)
-    expect_match(conditionMessage(skipped), "after 2 restarts", fixed = TRUE)
+    failed <- expect_error(test_browser())
+    expect_match(conditionMessage(failed), "shared Chrome stopped (its process has ended)", fixed = TRUE)
+    expect_match(conditionMessage(failed), "after 2 restarts", fixed = TRUE)
     expect_identical(test_browser_env$restarts, chrome_restart_limit)
     expect_identical(test_browser_env$browser, old)
   })
@@ -91,16 +90,14 @@ describe("app_driver()", {
     expect_equal(second$get_js("1 + 1"), 2)
   })
 
-  it("skips with the reason once the run's restarts are used up", {
+  it("fails with the reason once the run's restarts are used up", {
     skip_without_chrome()
     skip_if_not_installed("shinytest2")
     local_chrome_restarts()
     app_driver(hello_app())$stop()
     chromote::default_chromote_object()$close()
     test_browser_env$restarts <- chrome_restart_limit
-    skipped <- tryCatch(app_driver(hello_app()), skip = function(condition) condition)
-    expect_s3_class(skipped, "skip")
-    expect_match(conditionMessage(skipped), "default Chrome stopped", fixed = TRUE)
+    expect_error(app_driver(hello_app()), "default Chrome stopped")
   })
 })
 
@@ -198,6 +195,44 @@ describe("chrome_device_args", {
       features = list(list(name = "prefers-reduced-motion", value = "reduce"))
     )
     expect_identical(unlist(app$get_js(device)), c(TRUE, TRUE, TRUE))
+  })
+})
+
+describe("page_stay_visible()", {
+  it("keeps an app and a page drawing when a newer one is in front", {
+    skip_without_chrome()
+    skip_if_not_installed("shinytest2")
+    app <- app_driver(hello_app())
+    page <- local_chrome_session()
+    newer <- local_chrome_session()
+    newer$Page$bringToFront()
+    frame <- "new Promise((done) => requestAnimationFrame(() => done(document.visibilityState)))"
+    in_app <- app$get_chromote_session()$Runtime$evaluate(frame, awaitPromise = TRUE, returnByValue = TRUE)
+    in_page <- page$Runtime$evaluate(frame, awaitPromise = TRUE, returnByValue = TRUE)
+    expect_identical(in_app$result$value, "visible")
+    expect_identical(in_page$result$value, "visible")
+  })
+})
+
+describe("chrome_start()", {
+  it("keeps Chrome's profile inside the session's temporary directory", {
+    skip_without_chrome()
+    local_chrome_restarts()
+    command <- test_browser()$get_browser()$get_process()$get_cmdline()
+    profile <- sub("^--user-data-dir=", "", grep("^--user-data-dir=", command, value = TRUE))
+    expect_identical(normalizePath(dirname(profile)), normalizePath(tempdir()))
+    expect_true(dir.exists(file.path(profile, "Default")))
+  })
+
+  it("gives a long page a scrollbar that takes width", {
+    skip_without_chrome()
+    local_chrome_restarts()
+    page <- local_chrome_session()
+    width <- page$Runtime$evaluate(
+      "document.body.style.height = '5000px'; window.innerWidth - document.documentElement.clientWidth",
+      returnByValue = TRUE
+    )
+    expect_gt(width$result$value, 0)
   })
 })
 

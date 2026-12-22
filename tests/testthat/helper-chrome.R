@@ -9,7 +9,8 @@
 #
 # A Chrome that crashes would fail every later browser test with "Chromote has been closed.". So each Chrome is
 # checked when a test asks for it and replaced when its process has ended, and a Chrome
-# that keeps dying stops the browser tests with a visible skip instead of a loop. Two Chromes are shared: this file's
+# that keeps dying fails the remaining browser tests instead of looping: CI allows a skip, so a skip there would pass a
+# run that drew nothing. Two Chromes are shared: this file's
 # browser (engine pages, `local_chrome_session()`) and chromote's default one, which shinytest2 uses for every app.
 # `browser` and `default` hold the Chromes started here; `restarts` counts replacements across both (#446).
 test_browser_env <- new.env(parent = emptyenv())
@@ -36,7 +37,16 @@ app_driver <- function(..., env = parent.frame()) {
   chrome_ensure_default()
   app <- shinytest2::AppDriver$new(..., load_timeout = browser_timeout, timeout = browser_timeout)
   withr::defer(app$stop(), envir = env)
+  page_stay_visible(app$get_chromote_session())
   app
+}
+
+# Chrome treats a page behind a newer one as hidden: it draws no animation frames and slows its timers, so a test with
+# two apps or pages open can time out. Focus emulation keeps the page visible and drawing.
+page_stay_visible <- function(session) {
+  checkmate::assert_r6(session, "ChromoteSession")
+  session$Emulation$setFocusEmulationEnabled(enabled = TRUE)
+  invisible(session)
 }
 
 # Click the element `selector` names, found and clicked in one step in the page, as a person's click is. Use it for
@@ -118,6 +128,7 @@ local_chrome_session <- function(env = parent.frame()) {
     ),
     envir = env
   )
+  page_stay_visible(session)
   session
 }
 
@@ -161,15 +172,12 @@ chrome_problem <- function(browser) {
   )
 }
 
-# Count one replacement of a Chrome, or skip the calling test when the run has used its replacements up.
+# Count one replacement of a Chrome, or fail the calling test when the run has used its replacements up.
 chrome_count_restart <- function(which, problem) {
   checkmate::assert_string(which)
   checkmate::assert_string(problem)
   if (test_browser_env$restarts >= chrome_restart_limit) {
-    testthat::skip(cli::format_inline(
-      "The {which} Chrome stopped ({problem}) after {chrome_restart_limit} restarts in this run; ",
-      "the remaining browser tests are skipped."
-    ))
+    cli::cli_abort("The {which} Chrome stopped ({problem}) after {chrome_restart_limit} restarts in this run.")
   }
   test_browser_env$restarts <- test_browser_env$restarts + 1L
   cli::cli_alert_warning(
@@ -181,15 +189,18 @@ chrome_count_restart <- function(which, problem) {
 # The machine every browser test assumes: a desktop with a mouse that can hover, and no wish for reduced motion. A
 # headless Chrome otherwise takes these from the operating system, and CI machines differ: GitHub's Linux runners have
 # no pointing device (so `(hover: none)`), and its macOS and Windows runners ask for reduced motion. Tests of touch or
-# reduced motion emulate those themselves, per page.
+# reduced motion emulate those themselves, per page. A headless Chrome on macOS also draws overlay scrollbars, which
+# take no width, unlike the classic ones on CI's Linux runners; a layout test could then pass on a Mac and fail in CI.
 chrome_device_args <- c(
   "--force-prefers-no-reduced-motion",
-  "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4"
+  "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4",
+  if (identical(Sys.info()[["sysname"]], "Darwin")) "--disable-features=OverlayScrollbar"
 )
 
 # Start a Chrome and close it when the run ends. The close names this Chrome, not the cache, so a Chrome that was
 # replaced meanwhile is still closed; it is also safe when the process has gone, and an error in it is dropped so that
-# it cannot replace the error that ended the run.
+# it cannot replace the error that ended the run. Chrome's profile goes inside tempdir() too: left to itself it is made
+# in the user's own Chrome folder, where a Chrome that did not close cleanly leaves it behind.
 chrome_start <- function() {
   tmp <- file.path(tempdir(), "chrome-tmp")
   dir.create(tmp, showWarnings = FALSE)
@@ -197,7 +208,15 @@ chrome_start <- function() {
     list(chromote.timeout = 60),
     withr::with_envvar(
       c(TMPDIR = tmp),
-      chromote::Chromote$new(browser = chromote::Chrome$new(args = c(chromote::get_chrome_args(), chrome_device_args)))
+      chromote::Chromote$new(
+        browser = chromote::Chrome$new(
+          args = c(
+            chromote::get_chrome_args(),
+            chrome_device_args,
+            paste0("--user-data-dir=", tempfile("chrome-profile-"))
+          )
+        )
+      )
     )
   )
   # Sessions opened from this browser inherit the limit, in seconds, for navigation and page commands.

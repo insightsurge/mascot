@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   check:
-    uses: insightsurge/launchR/.github/workflows/coverage.yaml@v0.0.19
+    uses: insightsurge/launchR/.github/workflows/coverage.yaml@v0.0.21
     # Forks and Dependabot have no CODECOV_TOKEN; launchR then skips the upload, and the limit still holds.
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}

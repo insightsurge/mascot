@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   site:
-    uses: insightsurge/launchR/.github/workflows/pkgdown.yaml@v0.0.19
+    uses: insightsurge/launchR/.github/workflows/pkgdown.yaml@v0.0.21
     permissions:
       contents: read
       pages: write

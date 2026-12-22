@@ -6,7 +6,7 @@ What each workflow runs, when, and how its results reach a pull request. The rul
 ## In brief
 
 - **The checks are launchR's.** Each file here except `release.yml` is a short caller: it runs one of
-  [launchR](https://github.com/insightsurge/launchR)'s reusable workflows at a release tag (`@v0.0.19`) and says only
+  [launchR](https://github.com/insightsurge/launchR)'s reusable workflows at a release tag (`@v0.0.21`) and says only
   when and where it runs. A fix to a check is made once, in launchR, and reaches mascot when the tag moves.
 - **R CMD check runs as CRAN does** (`r-cmd-check.yaml`): `--as-cran`, `NOT_CRAN` false, any note fails. It runs only
   the plain test files, as CRAN will, and on Ubuntu with R release it fails when the tests take longer than 180 s.
@@ -40,7 +40,7 @@ The last column is the gate mode that checks the same thing locally, which is th
 | `r-cmd-check.yaml` | `R CMD check --as-cran`, failing on any note, with `NOT_CRAN` false (browser, snapshot and extended tests skip, as on CRAN); on Ubuntu with R release it also fails when the tests take longer than 180 s elapsed. On every pull request, push to `main`, every Monday and on demand: macOS and Windows (R release) and Ubuntu (R devel, release, previous release and 4.1) | the `check_full` step of `full` |
 | `r-cmd-check-extended.yaml` | Every Monday and on demand: the same R CMD check on macOS (R release) and Windows (R release and 4.1), with `EXTENDED_TESTS: true` and failing only on errors and warnings. A workflow of its own, so a failure here doesn't turn R-CMD-check's README badge red. macOS runs R release only: R 4.1 there has no ready-built packages | `tests` (extended tests on this machine only) |
 | `coverage.yaml` | The tests without Chrome (`NOT_CRAN` false), the extended tests included (`EXTENDED_TESTS: true`), under covr, and the coverage limit from `DESCRIPTION` (`Config/quality-gate/coverage`; on a pull request, the higher of the base branch's limit and the PR's own, so a pull request cannot lower the limit by editing `DESCRIPTION`). Sends the figure to Codecov for the README badge | `tests` (a superset: it runs the browser tests too, under covr, so its coverage is higher) |
-| `full-tests.yaml` | Every test file, with Chrome, `NOT_CRAN: true` and `EXTENDED_TESTS: true`, on Ubuntu with R release and R 4.1, one line per test file as it finishes; fails when a test fails, a test skips or a file reports no test (a file skipped from its first line reports nothing) | `tests` |
+| `full-tests.yaml` | Every test file, with Chrome, `NOT_CRAN: true` and `EXTENDED_TESTS: true`, on Ubuntu with R release and R 4.1, one line per test file as it finishes; fails when a test fails, `skip_on_cran()` skips one or no test runs; other skips are listed in the report | `tests` |
 | `no-suggests.yaml` | The gate in `nosuggests` mode on a library with only the hard dependencies: R CMD check with only what the check needs on the library path, so a Suggests package that is installed but not needed stays hidden | `nosuggests` |
 | `lint.yaml` | The gate in `lint` mode, with Air and Biome at pinned versions (Biome's from `biome.json`'s `$schema`) | `lint` |
 | `secret-scan.yaml` | A gitleaks scan for committed secrets | |

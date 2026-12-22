@@ -29,7 +29,7 @@ workflows use (the `@v...` in `.github/workflows/r-cmd-check.yaml`), from the pa
 
 ```r
 gate <- tempfile(fileext = ".R")
-download.file("https://raw.githubusercontent.com/insightsurge/launchR/v0.0.19/quality-gate/quality-gate.R", gate)
+download.file("https://raw.githubusercontent.com/insightsurge/launchR/v0.0.21/quality-gate/quality-gate.R", gate)
 system2(file.path(R.home("bin"), "Rscript"), c(gate, "fast"))
 ```
 

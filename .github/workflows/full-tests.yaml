@@ -1,4 +1,4 @@
-# Every test file with nothing skipped: the browser, snapshot and extended tests CRAN skips, with Chrome. The check
+# Every test file: the browser, snapshot and extended tests CRAN skips, with Chrome. The check
 # itself is launchR's; this file says when and where it runs (README.md in this folder).
 name: full-tests
 
@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   check:
-    uses: insightsurge/launchR/.github/workflows/full-tests.yaml@v0.0.19
+    uses: insightsurge/launchR/.github/workflows/full-tests.yaml@v0.0.21
     with:
       ci-report: true
       platforms: ubuntu/release, ubuntu/4.1

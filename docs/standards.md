@@ -349,7 +349,8 @@ use plain words in help pages:
   CRAN skips the whole file before any of its code runs (a skip inside each test came after the test had built its
   characters, which cost about an eighth of the test time on CRAN). Snapshot files keep the skip in each
   `expect_snapshot()`: a snapshot file skipped as a whole reports no snapshots, and testthat deletes their saved files. CI's `full-tests` job runs every test file, these included, with Chrome
-  and `NOT_CRAN` true, and fails on any skip; R CMD check runs only the plain ones. A test
+  and `NOT_CRAN` true; it lists skips without failing on them (only a `skip_on_cran()` skip, or a run where no test ran,
+  fails), so a fault that must fail the job is an error, never a skip. R CMD check runs only the plain ones. A test
   (`test-helper-layout.R`) reads the test files and fails when a test is in the wrong kind of file or a file doesn't
   start with its skip. Helpers that several files share go in `helper-<name>.R`.
 - **CRAN runs a smoke test of each example app, not all of it.** CRAN asks for examples, vignettes and tests to take

@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   check:
-    uses: insightsurge/launchR/.github/workflows/no-suggests.yaml@v0.0.19
+    uses: insightsurge/launchR/.github/workflows/no-suggests.yaml@v0.0.21
     with:
       ci-report: true
       timeout-minutes: 0   # launchR's default: 90

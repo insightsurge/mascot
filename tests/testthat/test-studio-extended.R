@@ -139,6 +139,53 @@ describe("the studio's controls", {
     expect_match(code$format_expr('A "quote"'), 'r"(A "quote")"', fixed = TRUE)
     expect_match(code$format_expr('Both )" and )-"'), 'r"--(', fixed = TRUE)
   })
+  it("writes text outside ASCII as escapes that read back identically", {
+    dir <- dirname(mascot_example("studio", run = FALSE))
+    code <- new.env()
+    sys.source(file.path(dir, "R", "code.R"), envir = code)
+    sys.source(file.path(dir, "R", "data.R"), envir = code)
+    cases <- list(
+      emoji = "\u2705 Sample ID",
+      beyond = "Done \U0001F600 abc",
+      mixed = "\u00e9\u20ac\U0001F9EA1f",
+      quotes = "She said \"\u00e9\" and 'no'.",
+      raw_delimiters = "Both )\" and )-\" occur \u2705",
+      backslashes = "C:\\new\\u00e9 \u00e9",
+      multiline = "Caf\u00e9\n  second line\ttabbed\r\n",
+      controls = paste0("bell\a, one", intToUtf8(1L), ", delete", intToUtf8(127L), " \u00e9")
+    )
+    for (text in cases) {
+      # When the text is printed alone, as a bubble and inside HTML()
+      printed <- code$format_string(text)
+      expect_false(any(utf8ToInt(printed) > 127L))
+      expect_identical(eval(parse(text = printed)), text)
+      for (html in c(FALSE, TRUE)) {
+        pair <- code$code_bubble(text, html, Inf, TRUE)
+        for (style in c("short", "helper")) {
+          call <- code$format_call("mascot", list(id = "helper", bubble = pair[[style]]))
+          expect_false(any(utf8ToInt(call) > 127L))
+          app <- parse(text = code$whole_app_code(call, NULL, c("shiny", "mascot")))
+          parsed <- parse(text = call)[[1]][["bubble"]]
+          bubble <- eval(parsed, envir = list(HTML = htmltools::HTML, mascot_bubble = mascot_bubble))
+          expect_identical(as.character(bubble$text), text)
+          expect_length(app, 5)
+        }
+      }
+    }
+  })
+  it("writes menu ids and labels outside ASCII so that the code and its handler read back", {
+    code <- new.env()
+    sys.source(file.path(dirname(mascot_example("studio", run = FALSE)), "R", "code.R"), envir = code)
+    items <- stats::setNames(c("Caf\u00e9 \U0001F600", "Reset"), c("caf\u00e9", "reset-all"))
+    menu <- code$code_menu(items, label = "\u2705 Actions")
+    printed <- code$format_expr(menu$helper)
+    expect_false(any(utf8ToInt(printed) > 127L))
+    value <- eval(parse(text = printed))
+    expect_identical(value, mascot_popup_menu(items, label = "\u2705 Actions"))
+    handler <- code$click_handler_code(menu$helper)
+    branches <- parse(text = handler)[[1]][[3]][[2]]
+    expect_identical(names(branches)[3:4], names(items))
+  })
   it("prints drag in both placement forms and omits the removed size argument", {
     code <- new.env()
     sys.source(file.path(dirname(mascot_example("studio", run = FALSE)), "R", "code.R"), envir = code)

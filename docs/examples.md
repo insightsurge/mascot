@@ -9,6 +9,10 @@ changes in the same PR (the rule is in [`AGENTS.md`](../AGENTS.md), section "Kee
 This page lives in `docs/` because `mascot_example()` copies an app's folder to users, and contributor notes don't
 belong there.
 
+A test in [`test-examples.R`](../tests/testthat/test-examples.R) checks that each backticked path on this page that
+starts with `R/`, `www/`, `tests/`, `inst/` or `docs/` exists, in the repository or in the studio's folder. It skips
+names with a wildcard (`*`) or a `<placeholder>`, which is also how to write the name of a planned file.
+
 ## The apps
 
 | Name in `mascot_examples()` | Folder | What it shows | Needs |
@@ -167,7 +171,7 @@ The studio's tests come in four kinds, by where they run. How the kinds work is 
 | Tests | Files | Where they run | What they catch |
 |---|---|---|---|
 | Completeness and detail | [`test-studio-extended.R`](../tests/testthat/test-studio-extended.R), `test-studio-app-extended.R`, `test-studio-shared-extended.R`, `test-studio-theme-extended.R` | Locally, the coverage job, the full-tests job and the weekly r-cmd-check-extended run; not on CRAN or in R CMD check | An export or argument missing from `studio_guide` or `studio_controls`, a mapped control with no update row, a `mascot()` argument missing from `defaults` or with no call chip route, prose in `guide.R`, help text that doesn't come from the help pages, code that doesn't parse, a missing website stub, a theme view that uses a part it doesn't list, a view missing from the `mascot_studio()` guide page, the routing between views, and that the studio's page draws and answers one server update (its smoke test); and in `test-studio-shared-extended.R`, the colour module's timing (an edit before a redraw, the value a picker reports when it is drawn) |
-| Examples | [`test-examples.R`](../tests/testthat/test-examples.R) | Everywhere, CRAN included | A missing guide page, a file in the studio folder that isn't `app.R`, `R/`, `guide/` or `www/`, a file in `www/` that the app never uses |
+| Examples | [`test-examples.R`](../tests/testthat/test-examples.R) | Everywhere, CRAN included | A missing guide page, a file in the studio folder that isn't `app.R`, `R/`, `guide/` or `www/`, a file in `www/` that the app never uses, a path named on this page that does not exist (in a source checkout) |
 | Smoke | [`test-studio.R`](../tests/testthat/test-studio.R), `test-studio-theme.R` | Everywhere, CRAN included | `mascot_studio()`'s arguments, and that the theme view's page draws |
 | Browser | `test-studio-browser.R`, `test-studio-app-browser.R`, `test-studio-theme-browser.R`, and the studio's narrow layout and palette tests in `test-examples-browser.R` | Locally with Chrome and in the full-tests job; not on CRAN or in R CMD check | What a user sees and clicks: controls, chips, panels, search, updates of the live mascot; and the "do X, then Y at once" tests: a change and an action with no wait between them, held apart with the helpers in `helper-studio.R` (`hold_studio_inputs()`, `hold_studio_replies()` and the rest) |
 

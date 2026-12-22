@@ -201,10 +201,34 @@ code_theme <- function(source, light, dark, mode, css, primary, secondary, palet
   )
 }
 
-# Raw strings avoid escaped quotes in copied HTML and other user text. R permits
-# paired (), [] or {} delimiters with any number of dashes outside the brackets.
+# Whether text holds a character outside ASCII. R before 4.2 on Windows can lose such a character in printed code, so
+# the studio writes it as an escape, which every R version reads back the same.
+non_ascii <- function(text) {
+  checkmate::assert_string(text)
+  any(utf8ToInt(enc2utf8(text)) > 127L)
+}
+
+# A quoted string with everything outside printable ASCII escaped: \u up to U+FFFF, \U beyond it. R rejects these beside
+# octal or hex escapes in one string, so control characters are written the same way.
+escaped_string <- function(text) {
+  checkmate::assert_string(text)
+  points <- utf8ToInt(enc2utf8(text))
+  chars <- intToUtf8(points, multiple = TRUE)
+  out <- ifelse(points < 32L | points > 126L, sprintf(ifelse(points > 65535L, "\\U%08x", "\\u%04x"), points), chars)
+  named <- c("\n" = "\\n", "\r" = "\\r", "\t" = "\\t", "\"" = "\\\"", "\\" = "\\\\")
+  hit <- chars %in% names(named)
+  out[hit] <- named[chars[hit]]
+  paste0('"', paste(out, collapse = ""), '"')
+}
+
+# Raw strings avoid escaped quotes in copied HTML and other user text; a raw string can't hold escapes, so text outside
+# ASCII is a quoted string instead. R permits paired (), [] or {} delimiters with any number of dashes outside the
+# brackets.
 format_string <- function(text) {
   checkmate::assert_string(text, na.ok = FALSE)
+  if (non_ascii(text)) {
+    return(escaped_string(text))
+  }
   if (!grepl('"', text, fixed = TRUE)) {
     return(deparse1(text, width.cutoff = 500))
   }
@@ -244,8 +268,12 @@ format_expr <- function(expr, indent = 0) {
   paste0(fn, "(\n", pad, paste(parts, collapse = paste0(",\n", pad)), "\n", strrep(" ", indent), ")")
 }
 
-# A name as R needs it on the left of "=": finish-review becomes `finish-review`.
+# A name as R needs it on the left of "=": finish-review becomes `finish-review`. A name outside ASCII is a string,
+# since backticks can't hold escapes.
 arg_name <- function(name) {
+  if (non_ascii(name)) {
+    return(escaped_string(name))
+  }
   deparse1(as.name(name), backtick = TRUE)
 }
 

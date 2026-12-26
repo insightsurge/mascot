@@ -294,7 +294,8 @@ makes a change and fires the action at once (section 6).
 - URLs use https and are canonical. Software names in `DESCRIPTION` are in single quotes.
 - Wording: no hype, no unmeasured numbers, "built for GxP work" and never "validated" or "GxP compliant", and no
   employer, client or internal system named (**house**).
-- Every user-facing change adds a bullet to `NEWS.md` in the same PR (tidyverse style, see `.claude/rules/description-news.md`).
+- Every user-facing change adds a bullet to `NEWS.md` in the same PR (tidyverse style), and every change (including
+  internal changes) adds a bullet to `docs/development-history.md` (see `.claude/rules/description-news.md`).
 
 **Dependencies:**
 
@@ -488,7 +489,7 @@ reads Biome's version from `biome.json`'s `$schema`; keep the local installs at 
 ## 9. Releases
 
 Releases, CRAN submissions and their checklist are the package creator's. A contributor never changes the version
-or the release headings in `NEWS.md`.
+or the release headings in `NEWS.md` or `docs/development-history.md`.
 
 ### Package versions
 

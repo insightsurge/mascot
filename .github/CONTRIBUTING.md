@@ -43,7 +43,8 @@ Stacked pull requests are fine. Base the second one on the branch below it, and 
 
 Update every text that describes what you changed, in the same pull request. That means:
 
-- help pages (written as roxygen2 comments in the R code), articles and vignettes, the README and `NEWS.md`;
+- help pages (written as roxygen2 comments in the R code), articles and vignettes, the README, `NEWS.md` and
+  `docs/development-history.md`;
 - the apps, themes and examples users reach through exported functions: the studio (`mascot_studio()`), the example
   apps (`mascot_examples()`, `mascot_example()`), themes and palettes (`mascot_theme()`, `mascot_palettes()`);
 - `docs/consumers.md`, comments in the workflow files, `tools/README.md`, `.github/workflows/README.md`,
@@ -117,17 +118,26 @@ The full list, with reasons, is in [`docs/standards.md`](https://github.com/insi
 - Use `shiny::testServer()` for server logic.
 - Coverage must be at least 70%, and a pull request must not lower it.
 
-## NEWS.md
+## NEWS.md and docs/development-history.md
 
-Add one bullet for each user-facing change, in the same pull request. Write it for users, in the present tense, start
-with the function or feature, and end with the issue number:
+Every pull request records its change in the same pull request, in one or both files:
 
-```md
-* `update_mascot()` gains a `message` argument for a speech bubble (#30).
-```
+- **`NEWS.md` (user-facing changes only).** Add one bullet for each change users notice. Write it for users, in the
+  present tense, start with the function or feature, and end with the issue or pull request number:
 
-Bullets go under the heading `# mascot (development version)` at the top of `NEWS.md`; the release PR renames that
-heading to the release's version. Leave out internal changes such as CI, refactors and tests.
+  ```md
+  * `update_mascot()` gains a `message` argument for a speech bubble (#30).
+  ```
+
+  Bullets go under `# mascot (development version)` at the top of `NEWS.md`; the release PR renames that heading to the
+  release's version and never edits a released section. Leave out internal changes such as internals, CI, refactors,
+  tests and tooling unless users notice them.
+- **`docs/development-history.md` (every merged change).** Add one bullet under `## mascot (development version)` at
+  the top for every merged change, internal ones included (internals, tests, CI, tooling, refactors and documentation),
+  ending with the issue or pull request number. On release, the release PR renames `## mascot (development version)` to
+  `## mascot X.Y.Z` (as `NEWS.md` does), leaving closed sections and the 0.1.0 archive below unchanged.
+- **No user-facing change.** A pull request with no user-facing change gets no `NEWS.md` bullet and keeps the
+  `skip-release-notes` label, and still adds its bullet to `docs/development-history.md`.
 
 ## Known users
 

@@ -56,7 +56,7 @@ For labels you cannot apply, list the suggested labels in Notes so the package c
 - [ ] The linked issue's done-when checklist is met.
 - [ ] One type label and the relevant area labels are set or suggested in Notes; CI is green.
 - [ ] I have reviewed the whole diff, understand the changes and can explain the checks reported above.
-- [ ] User-facing changes have a `NEWS.md` bullet ending with `(#issue)`; release headings and versions are left to the package creator.
+- [ ] User-facing changes have a `NEWS.md` bullet ending with `(#issue)` (otherwise suggest `skip-release-notes`), and every change has a `docs/development-history.md` bullet; release headings and versions are left to the package creator.
 - [ ] Behaviour changes have BDD tests (`describe()` / `it()`); visible Shiny changes have shinytest2 tests. New or changed R argument checks use checkmate and are tested.
 - [ ] Exports or argument changes include roxygen updates and the studio changes listed in [`docs/examples.md`](https://github.com/insightsurge/mascot/blob/main/docs/examples.md) in this PR; the changed behaviour has been tried in the studio.
 - [ ] Known users in `docs/consumers.md` have been checked where affected; the PR records each result and has `consumer-impact` where needed. Public API changes have `breaking-change`, a NEWS entry and a deprecation plan where required by `AGENTS.md`.

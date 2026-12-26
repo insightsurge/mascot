@@ -20,7 +20,7 @@ starts** (all of them apply to you). Each rule is **CRAN** (policy, Writing R Ex
 - `tests.md` (`tests/`): BDD tests, shinytest2, skips, coverage, "do X, then Y at once" tests for Shiny apps
 - `js-css.md` (`inst/` JS, CSS, Lua): the UI engine, theming, accessibility, the page side of the Shiny app rules
 - `bundled-files.md` (`inst/`): licences, fonts, the acceptance checklist for shipped files
-- `description-news.md` (`DESCRIPTION`, `NEWS.md`, `cran-comments.md`)
+- `description-news.md` (`DESCRIPTION`, `NEWS.md`, `docs/development-history.md`, `cran-comments.md`)
 - `ci.md` (`.github/`, the gate)
 
 ## Rules that always apply
@@ -31,9 +31,10 @@ starts** (all of them apply to you). Each rule is **CRAN** (policy, Writing R Ex
   an employer, client or internal system; no unmeasured numbers; British English. Say what the package is now: no
   words that compare with an earlier version ("redesign", "the new studio", "v2") in names, comments or docs.
 - **house:** a user-facing change adds its `NEWS.md` bullet in the same PR, under `# mascot (development version)`
-  (style in `description-news.md`); a change in `inst/www/` also adds an entry to
-  `vignettes/articles/engine-changelog.Rmd`. Don't change the version number or the release headings: the package
-  creator decides releases.
+  (style in `description-news.md`); every PR also adds its bullet under `## mascot (development version)` in
+  `docs/development-history.md`, and a PR with no user-facing change gets no `NEWS.md` bullet and keeps the
+  `skip-release-notes` label. A change in `inst/www/` also adds an entry to `vignettes/articles/engine-changelog.Rmd`.
+  Don't change the version number or the release headings: the package creator decides releases.
 
 ## Public text
 Tracked files, commits, branch names, issues, pull requests and comments are public.
@@ -97,7 +98,7 @@ articles go in `vignettes/articles/` (website only, not shipped); compress PNGs 
   R library, temporary files). Your PR ticks the boxes it delivers; when it closes an issue, say in one line which
   boxes stay open and where they went. Stacked PRs are fine (base on the branch below).
 - **Docs follow behaviour:** a change to how something works updates, in the same PR, every text that describes it:
-  - help pages (through roxygen), articles and vignettes, README and NEWS;
+  - help pages (through roxygen), articles and vignettes, README, NEWS and `docs/development-history.md`;
   - the apps, themes and examples users reach through exported functions: the studio (`mascot_studio()`), the
     example apps (`mascot_examples()`, `mascot_example()`), themes and palettes (`mascot_theme()`,
     `mascot_palettes()`);

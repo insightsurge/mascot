@@ -2,10 +2,11 @@
 paths:
   - "DESCRIPTION"
   - "NEWS.md"
+  - "docs/development-history.md"
   - "cran-comments.md"
 ---
 
-# DESCRIPTION, NEWS.md and cran-comments.md
+# DESCRIPTION, NEWS.md, development-history.md and cran-comments.md
 
 Labels as in `r-code.md` (CRAN / house). Reasons and sources: `docs/standards.md`.
 
@@ -20,8 +21,11 @@ Labels as in `r-code.md` (CRAN / house). Reasons and sources: `docs/standards.md
   edited by hand); `Imports` minimal; the version is the package creator's to change.
 
 ## NEWS.md (tidyverse style; the source of each GitHub release)
-- **house:** every user-facing change adds its bullet in the same PR; internal changes (CI, refactors, tests) are
-  left out unless users notice them.
+- **house:** every user-facing change adds its bullet in the same PR; internal changes (internals, tests, CI, tooling,
+  refactors and contributor documentation) are left out of `NEWS.md` unless users notice them, and go in
+  `docs/development-history.md` instead.
+- **house:** a PR with no user-facing change gets no `NEWS.md` bullet and keeps the `skip-release-notes` label
+  (`.github/release.yml`), while still adding its bullet to `docs/development-history.md`.
 - **house:** new bullets go under `# mascot (development version)` at the top. Version numbers, release headings and
   which change ships in which release are the package creator's: never change them in a feature PR. Never edit a
   released section.
@@ -32,6 +36,16 @@ Labels as in `r-code.md` (CRAN / house). Reasons and sources: `docs/standards.md
   Credit outside contributors (`(@user, #123)`). With more than a handful of bullets, group under
   `## Breaking changes` (first, saying what to change), `## New features`, `## Minor improvements and fixes`,
   alphabetical by function within a group.
+
+## docs/development-history.md (build-ignored)
+- **house:** every merged PR adds one bullet under `## mascot (development version)` at the top of
+  `docs/development-history.md`, including internal changes (internals, tests, CI, tooling, refactors and
+  documentation), ending with the issue or PR number.
+- **house:** a PR with no user-facing change still adds its bullet here, gets no `NEWS.md` bullet and keeps the
+  `skip-release-notes` label.
+- **house:** version headings and releases are the package creator's: never change them in a feature PR, and never edit
+  a closed version section or the 0.1.0 archive below. On release, the release PR renames
+  `## mascot (development version)` to `## mascot X.Y.Z` (as `NEWS.md` does), leaving closed sections unchanged.
 
 ## cran-comments.md (build-ignored)
 - **CRAN:** test environments, "0 errors | 0 warnings | 1 note" (the "New submission" note, explained), any

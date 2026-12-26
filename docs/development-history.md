@@ -1,4 +1,22 @@
-# Development of 0.1.0 (archive)
+# Development history
+
+This file keeps the running record of granular changes merged into `mascot`, next to
+[`NEWS.md`](https://github.com/insightsurge/mascot/blob/main/NEWS.md). Every merged pull request adds one bullet under
+`## mascot (development version)` at the top, including internal changes such as internals, tests, CI, tooling,
+refactors and documentation, ending with the issue or pull request number.
+[`NEWS.md`](https://github.com/insightsurge/mascot/blob/main/NEWS.md) keeps user-facing changes only, and the history
+of the browser engine in `inst/www/` is on the
+[mascot-engine](https://insightsurge.github.io/mascot/articles/engine-changelog.html) page of the website. On release,
+the release pull request renames `## mascot (development version)` to `## mascot X.Y.Z` (as `NEWS.md` does) and leaves
+released sections unchanged.
+
+## mascot (development version)
+
+* `docs/development-history.md` becomes the running development history next to `NEWS.md`, documented in
+  `.claude/rules/description-news.md`, `.github/CONTRIBUTING.md`, `AGENTS.md`, `docs/standards.md` and
+  `.github/pull_request_template.md`, with regression checks in `tests/testthat/test-mascot-package.R` (#604).
+
+## Development of 0.1.0 (archive)
 
 These are the changes recorded while mascot 0.1.0 was being developed, before its CRAN release. The versions 0.0.1 and
 0.0.2 were GitHub development milestones that exported no R functions; the development version after them is the one
